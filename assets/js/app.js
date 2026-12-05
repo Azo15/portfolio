@@ -10,6 +10,7 @@ import { bindSignalNetwork, updateSignalNetworkProgress } from './services/signa
 const views = ['overview', 'projects', 'resume', 'articles', 'contact'];
 const categories = ['AI & Computer Vision', 'Embedded & Robotics', 'Web & Full-Stack', 'Automation & Systems'];
 const liveDemos = new Map([
+  ['athlete-decay-predictor', 'https://azo-athlete-decay.streamlit.app/'],
   ['omnibrain-ai-assistant', './demos/omnibrain/'],
   ['modern-blog-spa-cms', 'https://xspawellness.runasp.net/'],
   ['transport-route-planner', './demos/transport-route-planner/'],
