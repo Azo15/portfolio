@@ -117,6 +117,7 @@ function getRepoTelemetry(project) {
 }
 
 const projectCovers = new Map([
+  ['athlete-decay-predictor', 'athlete-decay.jpg'],
   ['modern-blog-spa-cms', 'xspa.jpg'],
   ['transport-route-planner', 'transport-route-planner.svg'],
   ['flutter-interactive-quiz-app', 'flutter-quiz.jpg'],
