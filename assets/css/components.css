@@ -244,6 +244,23 @@
 .field input, .field select, .field textarea { width: 100%; min-height: 46px; padding: 11px 13px; color: var(--text); background: rgba(6,9,17,.72); border: 1px solid var(--line); border-radius: 9px; font-size: 14px; }
 .field input::placeholder, .field textarea::placeholder { color: #9aa9bf; opacity: 1; }
 .field textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
+.field-label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.char-counter { color: var(--dim); font: 600 10px/1.3 var(--font-mono); }
+.char-counter.is-ready { color: #34d399; }
+.char-counter.is-limit { color: #fbbf24; }
+.template-chip-btn { appearance: none; -webkit-appearance: none; padding: 3px 9px; color: var(--cyan); background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.24); border-radius: 999px; cursor: pointer; font: 600 10px/1.3 var(--font-mono); transition: background 160ms var(--ease), border-color 160ms var(--ease); }
+.template-chip-btn:hover { background: rgba(0, 240, 255, 0.14); border-color: rgba(0, 240, 255, 0.48); }
+.field.is-valid input, .field.is-valid select, .field.is-valid textarea { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18); }
+.field.is-invalid input, .field.is-invalid select, .field.is-invalid textarea { border-color: rgba(251, 113, 133, 0.65); box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.2); }
+.button.is-loading { opacity: 0.82; cursor: wait; }
+.btn-spinner { width: 14px; height: 14px; border: 2px solid rgba(6, 9, 17, 0.25); border-top-color: #060911; border-radius: 50%; animation: radar-spin 0.7s linear infinite; }
+.contact-receipt { display: grid; justify-items: start; gap: 12px; padding: 26px 24px; background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(6, 12, 23, 0.9)); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 16px; }
+.receipt-badge { padding: 4px 10px; color: #a7f3d0; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 999px; font: 700 10px/1.3 var(--font-mono); letter-spacing: 0.08em; }
+.contact-receipt h3 { margin: 0; font: 600 22px/1.2 var(--font-display); color: var(--text); }
+.contact-receipt p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.copy-email-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+.copy-email-btn { appearance: none; -webkit-appearance: none; min-width: 42px; padding: 0 11px; color: var(--cyan); background: linear-gradient(145deg, rgba(23,34,52,.92), rgba(15,24,39,.96)); border: 1px solid rgba(132,158,185,.16); border-radius: 10px; cursor: pointer; font: 600 11px var(--font-mono); transition: color 180ms var(--ease), border-color 180ms var(--ease), background 180ms var(--ease); }
+.copy-email-btn:hover { color: #ffffff; background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.42); }
 .contact-aside h2 { margin: 0 0 10px; font: 600 20px var(--font-display); }
 .contact-aside p { color: var(--muted); font-size: 14px; line-height: 1.75; }
 .toast { position: fixed; right: 24px; bottom: 24px; z-index: 80; max-width: min(420px, calc(100vw - 32px)); padding: 13px 16px; color: var(--text); background: var(--glass-strong); border: 1px solid var(--line-cyan); border-radius: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; }
