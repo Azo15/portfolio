@@ -90,6 +90,7 @@ function applyLanguage() {
 let currentView = 'overview';
 let activeCategory = 'All';
 let featuredOnly = false;
+let resumeSkillGroup = 'all';
 let projectQuery = '';
 let paletteSelection = 0;
 let liveRepoIndex = {};
@@ -321,13 +322,31 @@ function applyProjectFilters() {
 }
 
 function timelineCard(item) {
-  return `<article class="timeline-card"><span class="timeline-meta">${escapeHtml(item.period)}</span><h3>${escapeHtml(item.title)}</h3><h4>${escapeHtml(item.organization)}</h4><p>${escapeHtml(item.description)}</p></article>`;
+  const isEn = language === 'en';
+  const title = isEn && item.titleEn ? item.titleEn : item.title;
+  const org = isEn && item.organizationEn ? item.organizationEn : item.organization;
+  const period = isEn && item.periodEn ? item.periodEn : item.period;
+  const desc = isEn && item.descriptionEn ? item.descriptionEn : item.description;
+  const tagsHtml = item.tags?.length
+    ? `<div class="timeline-tags">${item.tags.map((tag) => `<button class="project-tag" type="button" data-tech-query="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}</div>`
+    : '';
+  const caseLink = item.projectId
+    ? `<button class="timeline-case-link" type="button" data-open-case="${escapeHtml(item.projectId)}">${isEn ? 'Inspect related case study' : 'İlgili vaka dosyasını incele'} <span aria-hidden="true">→</span></button>`
+    : '';
+  return `<article class="timeline-card"><span class="timeline-meta">${escapeHtml(period)}</span><h3>${escapeHtml(title)}</h3><h4>${escapeHtml(org)}</h4><p>${escapeHtml(desc)}</p>${tagsHtml}${caseLink}</article>`;
 }
 
 function renderResume() {
+  const visibleGroups = resumeSkillGroup === 'all'
+    ? resume.skills
+    : resume.skills.filter((group) => group.id === resumeSkillGroup);
+  const filterPills = [
+    { id: 'all', label: language === 'tr' ? 'Tümü' : 'All' },
+    ...resume.skills.map((group) => ({ id: group.id, label: language === 'tr' ? group.group : group.groupEn }))
+  ];
   byId('view-resume').innerHTML = `<header class="view-header"><div><span class="eyebrow">Education / research / system capabilities</span><h1>Engineering resume</h1><p>Academic work, research programs and project-based engineering experience.</p></div></header>
     <div class="resume-layout"><div><div class="section-heading"><h2>Education</h2><span>FOUNDATION</span></div><div class="timeline">${resume.education.map(timelineCard).join('')}</div><div class="section-heading"><h2>Research &amp; experience</h2><span>FIELD NOTES</span></div><div class="timeline">${resume.experience.map(timelineCard).join('')}</div></div>
-    <aside class="contact-panel"><div class="section-heading" style="margin-top:0"><h2>Technical telemetry</h2><span>SELF-ASSESSMENT</span></div>${resume.skills.map((group) => `<section class="skill-group"><h3>${escapeHtml(group.group)}</h3>${group.items.map((skill) => `<div class="skill-row"><span>${escapeHtml(skill.name)}</span><strong>${skill.level}%</strong><div class="skill-track"><div class="skill-fill" style="width:${skill.level}%"></div></div></div>`).join('')}</section>`).join('')}<p class="mono">Bars are a self-assessed snapshot, not an external certification.</p></aside></div>`;
+    <aside class="contact-panel"><div class="section-heading" style="margin-top:0"><h2>Technical telemetry</h2><span>SELF-ASSESSMENT</span></div><div class="skill-filter-bar" role="tablist" aria-label="Skill groups">${filterPills.map((pill) => `<button type="button" class="skill-filter-pill${resumeSkillGroup === pill.id ? ' is-active' : ''}" data-skill-group="${escapeHtml(pill.id)}">${escapeHtml(pill.label)}</button>`).join('')}</div>${visibleGroups.map((group) => `<section class="skill-group"><h3>${escapeHtml(language === 'tr' ? group.group : group.groupEn)}</h3>${group.items.map((skill) => `<button type="button" class="skill-row is-interactive" data-tech-query="${escapeHtml(skill.query || skill.name)}" title="${language === 'tr' ? 'Bu teknolojiye göre projeleri filtrele' : 'Filter projects by this skill'}"><span>${escapeHtml(skill.name)} <i aria-hidden="true">↗</i></span><strong>${skill.level}%</strong><div class="skill-track"><div class="skill-fill" style="width:${skill.level}%"></div></div></button>`).join('')}</section>`).join('')}<p class="mono">Bars are a self-assessed snapshot, not an external certification.</p></aside></div>`;
 }
 
 function renderArticles() {
@@ -666,6 +685,12 @@ document.addEventListener('click', (event) => {
     featuredOnly = action === 'featured';
     navigate('projects');
     renderProjects();
+    return;
+  }
+  if (target.matches('[data-skill-group]')) {
+    resumeSkillGroup = target.dataset.skillGroup || 'all';
+    renderResume();
+    applyLanguage();
     return;
   }
   if (target.matches('[data-tech-query]')) {
