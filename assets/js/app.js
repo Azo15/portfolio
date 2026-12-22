@@ -1,7 +1,7 @@
 import { renderSignalNetwork } from './services/chordDiagram.js?v=20261125-wheel-focus';
 import { profile } from './data/profile.js?v=20261103-dock-radar';
 import { projects } from './data/projects.js?v=20261103-dock-radar';
-import { resume } from './data/resume.js?v=20261103-dock-radar';
+import { resume } from './data/resume.js?v=20261222-interactive-resume';
 import { articles, articlesProfileUrl } from './data/articles.js?v=20261103-dock-radar';
 import { getGitHubStats } from './services/githubService.js?v=20261105-project-route';
 import { bindContactForm, showToast } from './services/contactService.js?v=20261103-dock-radar';
