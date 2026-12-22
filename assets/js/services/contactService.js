@@ -32,6 +32,39 @@ export function bindContactForm(form, emailAddress) {
   const submitBtn = form.querySelector('[type="submit"]');
   const receiptMount = form.parentElement?.querySelector('[data-contact-receipt]');
   const defaultBtnHtml = submitBtn?.innerHTML || '';
+  const charCounter = form.querySelector('[data-char-count]');
+  const messageField = form.querySelector('#contact-message');
+  const maxChars = Number(messageField?.getAttribute('maxlength')) || 600;
+
+  const updateCharCounter = () => {
+    if (!charCounter || !messageField) return;
+    const len = messageField.value.length;
+    charCounter.textContent = `${len} / ${maxChars}`;
+    charCounter.classList.toggle('is-ready', len >= 12);
+    charCounter.classList.toggle('is-limit', len >= maxChars * 0.9);
+  };
+
+  const syncFieldState = (fieldEl) => {
+    if (!fieldEl || !fieldEl.name) return;
+    const wrapper = fieldEl.closest('.field');
+    if (!wrapper) return;
+    if (!fieldEl.value.trim()) {
+      wrapper.classList.remove('is-valid', 'is-invalid');
+      return;
+    }
+    const valid = fieldEl.checkValidity();
+    wrapper.classList.toggle('is-valid', valid);
+    wrapper.classList.toggle('is-invalid', !valid);
+  };
+
+  form.querySelectorAll('input, select, textarea').forEach((fieldEl) => {
+    fieldEl.addEventListener('input', () => {
+      syncFieldState(fieldEl);
+      if (fieldEl === messageField) updateCharCounter();
+    });
+    fieldEl.addEventListener('blur', () => syncFieldState(fieldEl));
+  });
+  updateCharCounter();
 
   form.querySelector('[data-copy-message]')?.addEventListener('click', () => copyContactMessage(form));
 
@@ -100,6 +133,8 @@ export function bindContactForm(form, emailAddress) {
 
   receiptMount?.querySelector('[data-reset-contact]')?.addEventListener('click', () => {
     form.reset();
+    form.querySelectorAll('.field').forEach((f) => f.classList.remove('is-valid', 'is-invalid'));
+    updateCharCounter();
     form.hidden = false;
     receiptMount.hidden = true;
   });
