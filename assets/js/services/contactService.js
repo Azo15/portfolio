@@ -5,7 +5,7 @@ export function showToast(message, type = 'success') {
   toast.dataset.type = type;
   toast.classList.add('is-visible');
   window.clearTimeout(showToast.timeoutId);
-  showToast.timeoutId = window.setTimeout(() => toast.classList.remove('is-visible'), 3200);
+  showToast.timeoutId = window.setTimeout(() => toast.classList.remove('is-visible'), 3400);
 }
 
 export function buildContactMessage({ name, email, topic, message }) {
@@ -15,12 +15,13 @@ export function buildContactMessage({ name, email, topic, message }) {
 async function copyContactMessage(form) {
   if (!form.reportValidity()) return false;
   const body = buildContactMessage(Object.fromEntries(new FormData(form)));
+  const isTr = document.documentElement.lang === 'tr';
   try {
     await navigator.clipboard.writeText(body);
-    showToast('Structured message copied to clipboard.');
+    showToast(isTr ? 'Düzenli mesaj panoya kopyalandı.' : 'Structured message copied to clipboard.');
     return true;
   } catch {
-    showToast('Clipboard access is unavailable in this browser.', 'error');
+    showToast(isTr ? 'Bu tarayıcıda pano erişimi kullanılamıyor.' : 'Clipboard access is unavailable in this browser.', 'error');
     return false;
   }
 }
@@ -28,17 +29,78 @@ async function copyContactMessage(form) {
 export function bindContactForm(form, emailAddress) {
   if (!form) return;
 
+  const submitBtn = form.querySelector('[type="submit"]');
+  const receiptMount = form.parentElement?.querySelector('[data-contact-receipt]');
+  const defaultBtnHtml = submitBtn?.innerHTML || '';
+
   form.querySelector('[data-copy-message]')?.addEventListener('click', () => copyContactMessage(form));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
 
+    const isTr = document.documentElement.lang === 'tr';
     const data = Object.fromEntries(new FormData(form));
     const body = buildContactMessage(data);
     const subject = `[Azo.OS] ${data.topic}: ${data.name}`;
 
-    showToast('Opening your email application…');
-    window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      submitBtn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${isTr ? 'Gönderiliyor…' : 'Sending…'}</span>`;
+    }
+
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(emailAddress)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          topic: data.topic,
+          message: data.message,
+          _subject: subject,
+          _template: 'table'
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === 'false' || result.success === false) {
+        throw new Error(result.message || `HTTP ${response.status}`);
+      }
+
+      showToast(isTr ? 'Mesajınız başarıyla iletildi!' : 'Message delivered successfully!');
+      if (receiptMount) {
+        form.hidden = true;
+        receiptMount.hidden = false;
+        const summaryEl = receiptMount.querySelector('[data-receipt-summary]');
+        if (summaryEl) summaryEl.textContent = `${data.topic} — ${data.email}`;
+      } else {
+        form.reset();
+      }
+    } catch {
+      showToast(
+        isTr
+          ? 'Doğrudan gönderim yanıt vermedi; e-posta uygulamanız açılıyor…'
+          : 'Direct delivery unavailable; opening your email client…',
+        'error'
+      );
+      window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('is-loading');
+        submitBtn.innerHTML = defaultBtnHtml;
+      }
+    }
+  });
+
+  receiptMount?.querySelector('[data-reset-contact]')?.addEventListener('click', () => {
+    form.reset();
+    form.hidden = false;
+    receiptMount.hidden = true;
   });
 }
