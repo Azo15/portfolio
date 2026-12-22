@@ -344,7 +344,7 @@ function renderResume() {
     { id: 'all', label: language === 'tr' ? 'Tümü' : 'All' },
     ...resume.skills.map((group) => ({ id: group.id, label: language === 'tr' ? group.group : group.groupEn }))
   ];
-  byId('view-resume').innerHTML = `<header class="view-header"><div><span class="eyebrow">Education / research / system capabilities</span><h1>Engineering resume</h1><p>Academic work, research programs and project-based engineering experience.</p></div></header>
+  byId('view-resume').innerHTML = `<header class="view-header"><div><span class="eyebrow">Education / research / system capabilities</span><h1>Engineering resume</h1><p>Academic work, research programs and project-based engineering experience.</p></div><div class="button-row"><button class="button" type="button" data-open-cv>Preview &amp; Export PDF CV ↗</button></div></header>
     <div class="resume-layout"><div><div class="section-heading"><h2>Education</h2><span>FOUNDATION</span></div><div class="timeline">${resume.education.map(timelineCard).join('')}</div><div class="section-heading"><h2>Research &amp; experience</h2><span>FIELD NOTES</span></div><div class="timeline">${resume.experience.map(timelineCard).join('')}</div></div>
     <aside class="contact-panel"><div class="section-heading" style="margin-top:0"><h2>Technical telemetry</h2><span>SELF-ASSESSMENT</span></div><div class="skill-filter-bar" role="tablist" aria-label="Skill groups">${filterPills.map((pill) => `<button type="button" class="skill-filter-pill${resumeSkillGroup === pill.id ? ' is-active' : ''}" data-skill-group="${escapeHtml(pill.id)}">${escapeHtml(pill.label)}</button>`).join('')}</div>${visibleGroups.map((group) => `<section class="skill-group"><h3>${escapeHtml(language === 'tr' ? group.group : group.groupEn)}</h3>${group.items.map((skill) => `<button type="button" class="skill-row is-interactive" data-tech-query="${escapeHtml(skill.query || skill.name)}" title="${language === 'tr' ? 'Bu teknolojiye göre projeleri filtrele' : 'Filter projects by this skill'}"><span>${escapeHtml(skill.name)} <i aria-hidden="true">↗</i></span><strong>${skill.level}%</strong><div class="skill-track"><div class="skill-fill" style="width:${skill.level}%"></div></div></button>`).join('')}</section>`).join('')}<p class="mono">Bars are a self-assessed snapshot, not an external certification.</p></aside></div>`;
 }
@@ -558,6 +558,68 @@ function closeCase() {
   document.body.style.overflow = '';
 }
 
+function buildCvSheetHtml() {
+  const isEn = language === 'en';
+  const flagshipProjects = projects.filter((p) => p.featured).slice(0, 4);
+  const eduRows = resume.education.map((item) => `
+    <div class="cv-entry">
+      <div class="cv-entry-head"><strong>${escapeHtml(isEn && item.titleEn ? item.titleEn : item.title)}</strong><span>${escapeHtml(isEn && item.periodEn ? item.periodEn : item.period)}</span></div>
+      <div class="cv-entry-org">${escapeHtml(isEn && item.organizationEn ? item.organizationEn : item.organization)}</div>
+      <p>${escapeHtml(isEn && item.descriptionEn ? item.descriptionEn : item.description)}</p>
+    </div>`).join('');
+  const expRows = resume.experience.map((item) => `
+    <div class="cv-entry">
+      <div class="cv-entry-head"><strong>${escapeHtml(isEn && item.titleEn ? item.titleEn : item.title)}</strong><span>${escapeHtml(isEn && item.periodEn ? item.periodEn : item.period)}</span></div>
+      <div class="cv-entry-org">${escapeHtml(isEn && item.organizationEn ? item.organizationEn : item.organization)}</div>
+      <p>${escapeHtml(isEn && item.descriptionEn ? item.descriptionEn : item.description)}</p>
+    </div>`).join('');
+  const projRows = flagshipProjects.map((p) => `
+    <div class="cv-entry">
+      <div class="cv-entry-head"><strong>${escapeHtml(p.title)}</strong><span>${escapeHtml(p.category)}</span></div>
+      <p>${escapeHtml(isEn ? p.descriptionEn : p.description)}</p>
+      <div class="cv-entry-tech">${escapeHtml(p.technologies.join(' · '))}</div>
+    </div>`).join('');
+  const skillRows = resume.skills.map((g) => `
+    <div class="cv-skill-line"><strong>${escapeHtml(isEn ? g.groupEn : g.group)}:</strong> ${escapeHtml(g.items.map((s) => s.name).join(', '))}</div>`).join('');
+
+  return `<article class="cv-paper">
+    <header class="cv-paper-header">
+      <div>
+        <h1>${escapeHtml(profile.name)}</h1>
+        <p class="cv-paper-role">${escapeHtml(profile.title)}</p>
+      </div>
+      <div class="cv-paper-contact">
+        <span>${escapeHtml(profile.email)}</span>
+        <span>${escapeHtml(profile.location)}</span>
+        <span>github.com/Azo15</span>
+        <span>linkedin.com/in/ismailazo</span>
+      </div>
+    </header>
+    <section class="cv-paper-section"><h2>${isEn ? 'Summary' : 'Özet'}</h2><p>${escapeHtml(isEn ? profile.summaryEn : profile.summary)}</p></section>
+    <section class="cv-paper-section"><h2>${isEn ? 'Education' : 'Eğitim'}</h2>${eduRows}</section>
+    <section class="cv-paper-section"><h2>${isEn ? 'Research & Experience' : 'Araştırma & Deneyim'}</h2>${expRows}</section>
+    <section class="cv-paper-section"><h2>${isEn ? 'Selected Engineering Projects' : 'Seçili Mühendislik Projeleri'}</h2>${projRows}</section>
+    <section class="cv-paper-section"><h2>${isEn ? 'Technical Skills' : 'Teknik Yetkinlikler'}</h2>${skillRows}</section>
+  </article>`;
+}
+
+function openCvPreview() {
+  const overlay = document.querySelector('[data-cv-overlay]');
+  const sheet = document.querySelector('[data-cv-sheet]');
+  if (!overlay || !sheet) return;
+  sheet.innerHTML = buildCvSheetHtml();
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  overlay.querySelector('[data-close-cv]')?.focus();
+}
+
+function closeCvPreview() {
+  const overlay = document.querySelector('[data-cv-overlay]');
+  if (!overlay) return;
+  overlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
 const paletteOverlay = document.querySelector('[data-palette-overlay]');
 const paletteInput = document.querySelector('[data-palette-input]');
 const paletteResults = document.querySelector('[data-palette-results]');
@@ -704,6 +766,9 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (target.matches('[data-open-case]')) { openCase(target.dataset.openCase); return; }
+  if (target.matches('[data-open-cv]')) { openCvPreview(); return; }
+  if (target.matches('[data-close-cv]') || event.target === document.querySelector('[data-cv-overlay]')) { closeCvPreview(); return; }
+  if (target.matches('[data-print-cv]')) { window.print(); return; }
   if (target.matches('[data-card-case]') && !event.target.closest('a, button')) { openCase(target.dataset.cardCase); return; }
   if (target.matches('[data-close-case]') || event.target === document.querySelector('[data-case-overlay]')) { closeCase(); return; }
   if (target.matches('[data-open-palette]')) { openPalette(); return; }
@@ -732,7 +797,7 @@ paletteResults.addEventListener('mousemove', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openPalette(); }
-  if (event.key === 'Escape') { closeCase(); closePalette(); }
+  if (event.key === 'Escape') { closeCase(); closeCvPreview(); closePalette(); }
   if ((event.key === 'Enter' || event.key === ' ') && document.activeElement?.matches('[data-card-case]')) {
     event.preventDefault();
     openCase(document.activeElement.dataset.cardCase);
