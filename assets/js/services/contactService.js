@@ -1,3 +1,26 @@
+const TOPIC_TEMPLATES = {
+  'AI & Computer Vision': {
+    tr: 'Merhaba Azo, Bilgisayarlı Görü (OpenCV / MediaPipe) ve Yapay Zekâ projeleriniz hakkında görüşmek isterim. Proje kapsamı ve teknik detayları paylaşabilir miyiz?',
+    en: 'Hi Azo, I would like to discuss your Computer Vision (OpenCV / MediaPipe) and AI engineering work regarding a potential project or role.'
+  },
+  'Embedded Systems & Robotics': {
+    tr: 'Merhaba Azo, ESP32/Arduino ve donanım-yazılım entegrasyonu alanındaki gömülü sistem çalışmalarınızla ilgili bir iş birliği görüşmesi yapmak istiyorum.',
+    en: 'Hi Azo, I am reaching out regarding your Embedded Systems & Robotics projects (ESP32/Arduino/Serial) for a technical collaboration.'
+  },
+  'Full-Stack Engineering': {
+    tr: 'Merhaba Azo, Laravel, .NET Core ve modern web mimarileri üzerine geliştirdiğiniz Full-Stack projeler hakkında ekip içi bir fırsat için ulaşmak istedim.',
+    en: 'Hi Azo, I would love to connect regarding a Full-Stack Engineering opportunity involving Laravel, .NET, or modern web architecture.'
+  },
+  'Research / Collaboration': {
+    tr: 'Merhaba Azo, TÜBİTAK 2209-A ve teknik borç analizi gibi araştırma çalışmalarınız üzerine ortak bir akademik/Ar-Ge çalışması hakkında görüşebilir miyiz?',
+    en: 'Hi Azo, I am interested in collaborating on applied software engineering research and prototype development.'
+  },
+  'Other': {
+    tr: 'Merhaba Azo, yazılım mühendisliği çalışmalarınız hakkında sizinle iletişime geçmek istedim.',
+    en: 'Hi Azo, I would like to get in touch regarding your software engineering work.'
+  }
+};
+
 export function showToast(message, type = 'success') {
   const toast = document.querySelector('[data-toast]');
   if (!toast) return;
@@ -34,6 +57,8 @@ export function bindContactForm(form, emailAddress) {
   const defaultBtnHtml = submitBtn?.innerHTML || '';
   const charCounter = form.querySelector('[data-char-count]');
   const messageField = form.querySelector('#contact-message');
+  const topicField = form.querySelector('#contact-topic');
+  const templateBtn = form.querySelector('[data-fill-template]');
   const maxChars = Number(messageField?.getAttribute('maxlength')) || 600;
 
   const updateCharCounter = () => {
@@ -67,6 +92,22 @@ export function bindContactForm(form, emailAddress) {
   updateCharCounter();
 
   form.querySelector('[data-copy-message]')?.addEventListener('click', () => copyContactMessage(form));
+
+  templateBtn?.addEventListener('click', () => {
+    if (!topicField || !messageField) return;
+    const isTr = document.documentElement.lang === 'tr';
+    const selected = topicField.value || 'Other';
+    if (!topicField.value) {
+      topicField.value = 'Other';
+      syncFieldState(topicField);
+    }
+    const tpl = TOPIC_TEMPLATES[selected] || TOPIC_TEMPLATES.Other;
+    messageField.value = isTr ? tpl.tr : tpl.en;
+    syncFieldState(messageField);
+    updateCharCounter();
+    messageField.focus();
+    showToast(isTr ? 'Konu şablonu mesaj alanına eklendi.' : 'Topic template inserted.');
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
