@@ -30,6 +30,12 @@ registerSandbox('smart-driver-monitoring-system', {
         </div>
         <span class="sandbox-status-pill" data-sd-state>NORMAL</span>
       </div>
+      <div class="sandbox-presets">
+        <button type="button" class="sandbox-preset-btn" data-sd-preset="safe">${isTr ? 'Normal Sürüş' : 'Safe Drive'}</button>
+        <button type="button" class="sandbox-preset-btn" data-sd-preset="yawn">${isTr ? 'Esneme Senaryosu' : 'Yawn Alert'}</button>
+        <button type="button" class="sandbox-preset-btn" data-sd-preset="drowsy">${isTr ? 'Uyuklama (Kritik)' : 'Drowsy (Critical)'}</button>
+        <button type="button" class="sandbox-preset-btn is-reset" data-sd-preset="reset">${isTr ? '↺ Sıfırla' : '↺ Reset'}</button>
+      </div>
       <div class="sandbox-controls">
         <label class="sandbox-slider">
           <div class="sandbox-slider-head"><span>EAR (Eye Aspect Ratio)</span><strong data-sd-val="ear">0.29</strong></div>
@@ -99,6 +105,15 @@ registerSandbox('smart-driver-monitoring-system', {
     };
 
     [earEl, marEl, pitchEl].forEach((input) => input?.addEventListener('input', update));
+    container.querySelectorAll('[data-sd-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.sdPreset;
+        if (preset === 'yawn') { earEl.value = '0.26'; marEl.value = '0.68'; pitchEl.value = '6'; }
+        else if (preset === 'drowsy') { earEl.value = '0.16'; marEl.value = '0.32'; pitchEl.value = '26'; }
+        else { earEl.value = '0.29'; marEl.value = '0.24'; pitchEl.value = '4'; }
+        update();
+      });
+    });
     update();
   }
 });
