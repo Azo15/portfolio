@@ -102,3 +102,152 @@ registerSandbox('smart-driver-monitoring-system', {
     update();
   }
 });
+
+registerSandbox('software-health-technical-debt-analyzer', {
+  render: (isTr) => `
+    <div class="sandbox-panel" data-sandbox="tech-debt">
+      <div class="sandbox-header">
+        <div>
+          <span class="sandbox-badge">ML RISK SCORING SANDBOX</span>
+          <h4>${isTr ? 'Modül Teknik Borç & Refactoring Öncelik Hesaplayıcısı' : 'Module Technical Debt & Refactoring Priority Estimator'}</h4>
+        </div>
+        <span class="sandbox-status-pill" data-td-state>LOW RISK</span>
+      </div>
+      <div class="sandbox-controls">
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Döngüsel Karmaşıklık (Radon CC)' : 'Cyclomatic Complexity (Radon CC)'}</span><strong data-td-val="cc">8</strong></div>
+          <input type="range" min="1" max="40" step="1" value="8" data-td-input="cc">
+        </label>
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? '90 Günlük Commit Değişimi (Churn)' : '90-Day Commit Churn'}</span><strong data-td-val="churn">12</strong></div>
+          <input type="range" min="1" max="60" step="1" value="12" data-td-input="churn">
+        </label>
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Satır Sayısı (SLOC)' : 'Source Lines (SLOC)'}</span><strong data-td-val="sloc">240</strong></div>
+          <input type="range" min="40" max="1200" step="20" value="240" data-td-input="sloc">
+        </label>
+      </div>
+      <div class="sandbox-gauge-row">
+        <div class="sandbox-gauge-bar"><div class="sandbox-gauge-fill" data-td-bar style="width:28%"></div></div>
+        <strong class="sandbox-score" data-td-score>28 / 100</strong>
+      </div>
+      <pre class="sandbox-terminal" data-td-cli>$ debt-analyzer scan --module core_engine.py
+> Maintainability Index: 74.2 (Healthy) · Action: Monitor</pre>
+    </div>`,
+  bind: (container, isTr) => {
+    const ccEl = container.querySelector('[data-td-input="cc"]');
+    const churnEl = container.querySelector('[data-td-input="churn"]');
+    const slocEl = container.querySelector('[data-td-input="sloc"]');
+    const stateEl = container.querySelector('[data-td-state]');
+    const barEl = container.querySelector('[data-td-bar]');
+    const scoreEl = container.querySelector('[data-td-score]');
+    const cliEl = container.querySelector('[data-td-cli]');
+
+    const update = () => {
+      const cc = parseInt(ccEl.value, 10);
+      const churn = parseInt(churnEl.value, 10);
+      const sloc = parseInt(slocEl.value, 10);
+      container.querySelector('[data-td-val="cc"]').textContent = cc;
+      container.querySelector('[data-td-val="churn"]').textContent = churn;
+      container.querySelector('[data-td-val="sloc"]').textContent = sloc;
+
+      const score = Math.min(99, Math.round(cc * 1.45 + churn * 0.72 + (sloc / 1200) * 18));
+      const level = score >= 70 ? 'critical' : score >= 42 ? 'warn' : 'safe';
+      const mi = Math.max(12, Math.round(100 - score * 0.78));
+
+      stateEl.dataset.level = level;
+      stateEl.textContent = score >= 70
+        ? (isTr ? 'KRİTİK BORÇ' : 'HIGH DEBT')
+        : score >= 42
+          ? (isTr ? 'ORTA RİSK' : 'MODERATE')
+          : (isTr ? 'SAĞLIKLI' : 'HEALTHY');
+
+      barEl.style.width = `${score}%`;
+      barEl.dataset.level = level;
+      scoreEl.textContent = `${score} / 100`;
+
+      const action = score >= 70
+        ? (isTr ? 'Acil Refactor: Fonksiyonları böl & test ekle' : 'Immediate Refactor: Split functions & add tests')
+        : score >= 42
+          ? (isTr ? 'Sprint içi karmaşıklık azaltma önerilir' : 'Schedule complexity reduction in next sprint')
+          : (isTr ? 'Sürdürülebilir modül · İzlemeye devam' : 'Maintainable module · Continue monitoring');
+      cliEl.textContent = `$ debt-analyzer scan --cc ${cc} --churn ${churn} --sloc ${sloc}\n> Risk Score: ${score}% | MI: ${mi} | ${action}`;
+    };
+
+    [ccEl, churnEl, slocEl].forEach((input) => input?.addEventListener('input', update));
+    update();
+  }
+});
+
+registerSandbox('hospital-ai-no-show-risk-analysis', {
+  render: (isTr) => `
+    <div class="sandbox-panel" data-sandbox="hospital-ai">
+      <div class="sandbox-header">
+        <div>
+          <span class="sandbox-badge">LIGHTGBM INFERENCE SANDBOX</span>
+          <h4>${isTr ? 'Randevuya Gelmeme (No-Show) Risk Simülatörü' : 'Appointment No-Show Risk Simulator'}</h4>
+        </div>
+        <span class="sandbox-status-pill" data-ha-state>LOW RISK</span>
+      </div>
+      <div class="sandbox-controls">
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Randevu Bekleme Süresi (Gün)' : 'Lead Time (Days)'}</span><strong data-ha-val="days">7</strong></div>
+          <input type="range" min="0" max="45" step="1" value="7" data-ha-input="days">
+        </label>
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Önceki Gelmeme Sayısı' : 'Prior No-Shows'}</span><strong data-ha-val="prior">0</strong></div>
+          <input type="range" min="0" max="5" step="1" value="0" data-ha-input="prior">
+        </label>
+        <label class="sandbox-toggle-row">
+          <input type="checkbox" checked data-ha-input="sms">
+          <span>${isTr ? 'SMS Hatırlatma Aktif' : 'SMS Reminder Enabled'}</span>
+        </label>
+      </div>
+      <div class="sandbox-gauge-row">
+        <div class="sandbox-gauge-bar"><div class="sandbox-gauge-fill" data-ha-bar style="width:18%"></div></div>
+        <strong class="sandbox-score" data-ha-score>18%</strong>
+      </div>
+      <pre class="sandbox-terminal" data-ha-out>[LightGBM] P(no_show) = 0.18 · Action: Standard confirmation queue</pre>
+    </div>`,
+  bind: (container, isTr) => {
+    const daysEl = container.querySelector('[data-ha-input="days"]');
+    const priorEl = container.querySelector('[data-ha-input="prior"]');
+    const smsEl = container.querySelector('[data-ha-input="sms"]');
+    const stateEl = container.querySelector('[data-ha-state]');
+    const barEl = container.querySelector('[data-ha-bar]');
+    const scoreEl = container.querySelector('[data-ha-score]');
+    const outEl = container.querySelector('[data-ha-out]');
+
+    const update = () => {
+      const days = parseInt(daysEl.value, 10);
+      const prior = parseInt(priorEl.value, 10);
+      const sms = smsEl.checked;
+      container.querySelector('[data-ha-val="days"]').textContent = days;
+      container.querySelector('[data-ha-val="prior"]').textContent = prior;
+
+      const raw = 10 + days * 0.95 + prior * 14 - (sms ? 11 : 0);
+      const risk = Math.max(5, Math.min(95, Math.round(raw)));
+      const level = risk >= 60 ? 'critical' : risk >= 35 ? 'warn' : 'safe';
+
+      stateEl.dataset.level = level;
+      stateEl.textContent = risk >= 60
+        ? (isTr ? 'YÜKSEK RİSK' : 'HIGH RISK')
+        : risk >= 35
+          ? (isTr ? 'ORTA RİSK' : 'MEDIUM RISK')
+          : (isTr ? 'DÜŞÜK RİSK' : 'LOW RISK');
+      barEl.style.width = `${risk}%`;
+      barEl.dataset.level = level;
+      scoreEl.textContent = `${risk}%`;
+
+      const rec = risk >= 60
+        ? (isTr ? 'Öneri: Telefonla teyit + yedek hasta slotu hazırla' : 'Action: Phone confirmation + standby slot')
+        : risk >= 35
+          ? (isTr ? 'Öneri: 24 saat kala çift SMS hatırlatması' : 'Action: Send 24h follow-up reminder')
+          : (isTr ? 'Öneri: Standart randevu akışı' : 'Action: Standard confirmation queue');
+      outEl.textContent = `[LightGBM] P(no_show) = ${(risk / 100).toFixed(2)} | SMS=${sms ? 'ON' : 'OFF'}\n> ${rec}`;
+    };
+
+    [daysEl, priorEl, smsEl].forEach((input) => input?.addEventListener('input', update));
+    update();
+  }
+});
