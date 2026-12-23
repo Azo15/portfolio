@@ -266,3 +266,69 @@ registerSandbox('hospital-ai-no-show-risk-analysis', {
     update();
   }
 });
+
+registerSandbox('coin-detection-currency-prototype', {
+  render: (isTr) => `
+    <div class="sandbox-panel" data-sandbox="coin-vision">
+      <div class="sandbox-header">
+        <div>
+          <span class="sandbox-badge">OPENCV HOUGH &amp; COLOR SANDBOX</span>
+          <h4>${isTr ? 'Hough Circle Eşik & Madeni Para Sınıflandırma Simülatörü' : 'Hough Circle Threshold & Coin Classification Simulator'}</h4>
+        </div>
+        <span class="sandbox-status-pill" data-cv-state>BALANCED</span>
+      </div>
+      <div class="sandbox-controls">
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Hough Param2 (Çember Eşiği)' : 'Hough Param2 (Circle Threshold)'}</span><strong data-cv-val="param2">38</strong></div>
+          <input type="range" min="18" max="65" step="1" value="38" data-cv-input="param2">
+        </label>
+        <label class="sandbox-slider">
+          <div class="sandbox-slider-head"><span>${isTr ? 'Median Blur Çekirdeği (ksize)' : 'Median Blur Kernel (ksize)'}</span><strong data-cv-val="blur">5 px</strong></div>
+          <input type="range" min="3" max="11" step="2" value="5" data-cv-input="blur">
+        </label>
+      </div>
+      <div class="sandbox-hardware-row">
+        <div class="hw-indicator" data-cv-ind><i aria-hidden="true"></i><span>${isTr ? 'TESPİT' : 'DETECTED'}: <strong data-cv-count>6</strong></span></div>
+        <div class="hw-lcd" data-cv-total>EST: 4.50 TL / 2.00 EUR</div>
+      </div>
+      <pre class="sandbox-terminal" data-cv-out>[OpenCV] cv2.HoughCircles(param2=38, blur=5) -> 6 circles · Noise: Low</pre>
+    </div>`,
+  bind: (container, isTr) => {
+    const p2El = container.querySelector('[data-cv-input="param2"]');
+    const blurEl = container.querySelector('[data-cv-input="blur"]');
+    const stateEl = container.querySelector('[data-cv-state]');
+    const indEl = container.querySelector('[data-cv-ind]');
+    const countEl = container.querySelector('[data-cv-count]');
+    const totalEl = container.querySelector('[data-cv-total]');
+    const outEl = container.querySelector('[data-cv-out]');
+
+    const update = () => {
+      const p2 = parseInt(p2El.value, 10);
+      const blur = parseInt(blurEl.value, 10);
+      container.querySelector('[data-cv-val="param2"]').textContent = p2;
+      container.querySelector('[data-cv-val="blur"]').textContent = `${blur} px`;
+
+      const detected = Math.max(2, Math.min(12, Math.round(11 - (p2 - 18) * 0.16 - (blur - 3) * 0.25)));
+      const noisy = p2 < 27;
+      const strict = p2 > 50;
+      const level = noisy ? 'critical' : strict ? 'warn' : 'safe';
+
+      stateEl.dataset.level = level;
+      indEl.dataset.level = level;
+      stateEl.textContent = noisy
+        ? (isTr ? 'GÜRÜLTÜ RİSKİ' : 'FALSE POSITIVES')
+        : strict
+          ? (isTr ? 'EKSİK TESPİT' : 'UNDER-DETECT')
+          : (isTr ? 'DENGELİ' : 'OPTIMAL');
+
+      countEl.textContent = `${detected} ${isTr ? 'Adet' : 'Coins'}`;
+      const tlSum = (detected * 0.75).toFixed(2);
+      const eurSum = (Math.max(1, Math.floor(detected / 3)) * 1.0).toFixed(2);
+      totalEl.textContent = `EST: ${tlSum} TL / ${eurSum} EUR`;
+      outEl.textContent = `[OpenCV] cv2.medianBlur(k=${blur}) -> HoughCircles(param2=${p2}) -> ${detected} ROI\n> Heuristic Color Mask: ${noisy ? 'Over-sensitive (adjust param2 up)' : strict ? 'Strict filter (some coins skipped)' : 'Clean circular ROI segmentation'}`;
+    };
+
+    [p2El, blurEl].forEach((input) => input?.addEventListener('input', update));
+    update();
+  }
+});
