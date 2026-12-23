@@ -6,7 +6,7 @@ import { articles, articlesProfileUrl } from './data/articles.js?v=20261103-dock
 import { getGitHubStats } from './services/githubService.js?v=20261105-project-route';
 import { bindContactForm, showToast } from './services/contactService.js?v=20261222-contact-backend';
 import { bindSignalNetwork, updateSignalNetworkProgress } from './services/signalNetwork.js?v=20261125-wheel-focus';
-import { hasSandboxDemo, renderSandboxDemo, bindSandboxDemo } from './services/sandboxDemos.js?v=20261223-sandbox';
+import { hasSandboxDemo, renderSandboxDemo, bindSandboxDemo } from './services/sandboxDemos.js?v=20261223-sandbox-v2';
 
 const views = ['overview', 'projects', 'resume', 'articles', 'contact'];
 const categories = ['AI & Computer Vision', 'Embedded & Robotics', 'Web & Full-Stack', 'Automation & Systems'];
