@@ -6,6 +6,7 @@ import { articles, articlesProfileUrl } from './data/articles.js?v=20261103-dock
 import { getGitHubStats } from './services/githubService.js?v=20261105-project-route';
 import { bindContactForm, showToast } from './services/contactService.js?v=20261222-contact-backend';
 import { bindSignalNetwork, updateSignalNetworkProgress } from './services/signalNetwork.js?v=20261125-wheel-focus';
+import { hasSandboxDemo, renderSandboxDemo, bindSandboxDemo } from './services/sandboxDemos.js?v=20261223-sandbox';
 
 const views = ['overview', 'projects', 'resume', 'articles', 'contact'];
 const categories = ['AI & Computer Vision', 'Embedded & Robotics', 'Web & Full-Stack', 'Automation & Systems'];
@@ -553,7 +554,28 @@ function openCase(projectId) {
   const repoTelemetryLine = repoMeta
     ? `<p class="mono" style="margin-bottom:10px">LIVE TELEMETRY · Language: ${escapeHtml(repoMeta.language || 'Multi-language')} · Stars: ★ ${repoMeta.stars} · Forks: ${repoMeta.forks}</p>`
     : '';
-  document.querySelector('[data-case-body]').innerHTML = `${renderDemoLink(project, 'button')}${pipeline}<section class="case-section"><h3>Problem / engineering goal</h3><p>${escapeHtml(problem)}</p></section><section class="case-section"><h3>Architecture / documented approach</h3><p>${escapeHtml(architecture)}</p></section><section class="case-section"><h3>Technology stack</h3><div class="project-tags">${project.technologies.map((tag) => `<button class="project-tag" type="button" data-tech-query="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}</div></section><section class="case-section"><h3>Repository access</h3>${repoTelemetryLine}<p>${project.visibility === 'Public' ? 'Public repository.' : 'Private repository; this portfolio links to the GitHub profile without exposing the private source URL.'}</p><a class="button ghost" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.linkLabel)} ↗</a></section>`;
+  const hasSandbox = hasSandboxDemo(project.id);
+  const tabBar = hasSandbox
+    ? `<div class="case-tabs" role="tablist"><button type="button" class="case-tab is-active" data-case-tab="arch">${language === 'tr' ? 'Mimari & Analiz' : 'Architecture & Brief'}</button><button type="button" class="case-tab" data-case-tab="sandbox">${language === 'tr' ? 'Canlı Simülatör ⚡' : 'Live Sandbox ⚡'}</button></div>`
+    : '';
+  const archPane = `<div class="case-pane" data-case-pane="arch">${renderDemoLink(project, 'button')}${pipeline}<section class="case-section"><h3>Problem / engineering goal</h3><p>${escapeHtml(problem)}</p></section><section class="case-section"><h3>Architecture / documented approach</h3><p>${escapeHtml(architecture)}</p></section><section class="case-section"><h3>Technology stack</h3><div class="project-tags">${project.technologies.map((tag) => `<button class="project-tag" type="button" data-tech-query="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}</div></section><section class="case-section"><h3>Repository access</h3>${repoTelemetryLine}<p>${project.visibility === 'Public' ? 'Public repository.' : 'Private repository; this portfolio links to the GitHub profile without exposing the private source URL.'}</p><a class="button ghost" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.linkLabel)} ↗</a></section></div>`;
+  const sandboxPane = hasSandbox
+    ? `<div class="case-pane" data-case-pane="sandbox" hidden>${renderSandboxDemo(project.id, language)}</div>`
+    : '';
+
+  const caseBody = document.querySelector('[data-case-body]');
+  caseBody.innerHTML = `${tabBar}${archPane}${sandboxPane}`;
+  if (hasSandbox) {
+    const sandboxMount = caseBody.querySelector('[data-case-pane="sandbox"]');
+    bindSandboxDemo(sandboxMount, project.id, language);
+    caseBody.querySelectorAll('[data-case-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const targetTab = tabBtn.dataset.caseTab;
+        caseBody.querySelectorAll('[data-case-tab]').forEach((b) => b.classList.toggle('is-active', b === tabBtn));
+        caseBody.querySelectorAll('[data-case-pane]').forEach((pane) => { pane.hidden = pane.dataset.casePane !== targetTab; });
+      });
+    });
+  }
   applyLanguage();
   const overlay = document.querySelector('[data-case-overlay]');
   overlay.hidden = false;
