@@ -54,6 +54,7 @@ const translations = {
   'Clear filter': 'Filtreyi temizle',
   'ACTIVE FILTER:': 'AKTİF FİLTRE:',
   'Featured': 'Öne Çıkanlar', 'FLAGSHIP': 'AMİRAL GEMİSİ', 'System Architecture Pipeline': 'Sistem Mimari Akışı',
+  'LIVE SIM': 'CANLI SİM', 'Live Sandbox ⚡': 'Canlı Simülatör ⚡', 'Architecture & Brief': 'Mimari & Analiz',
   'Inspect / Architecture': 'İncele / Mimari', 'Profile ↗': 'Profil ↗', 'GitHub ↗': 'GitHub ↗', 'Private case study': 'Özel vaka incelemesi',
   'Problem / engineering goal': 'Problem / mühendislik hedefi', 'Architecture / documented approach': 'Mimari / belgelenen yaklaşım', 'Technology stack': 'Teknoloji yığını', 'Repository access': 'Depo erişimi',
   'Public repository.': 'Açık depo.', 'Private repository; this portfolio links to the GitHub profile without exposing the private source URL.': 'Özel depo; kaynak bağlantısını açığa çıkarmadan GitHub profiline yönlendirir.',
@@ -150,7 +151,7 @@ function projectCard(project) {
   return `<article class="project-card${project.featured ? ' is-featured' : ''}" data-project-card data-card-case="${escapeHtml(project.id)}" tabindex="0" role="button" aria-label="${escapeHtml(project.title)} — Inspect architecture" data-search="${escapeHtml(`${project.title} ${project.description} ${project.technologies.join(' ')}`)}" data-categories="${escapeHtml(project.categories.join('|'))}">
     ${renderProjectCover(project)}
     <div class="project-card-body">
-      <div class="project-title-row"><h3>${escapeHtml(project.title)}</h3><div class="project-badges">${project.featured ? '<span class="flagship-badge">★ FLAGSHIP</span>' : ''}${telemetryBadge}<span class="visibility-badge${privateCase ? ' private' : ''}">${escapeHtml(project.visibility)}</span></div></div>
+      <div class="project-title-row"><h3>${escapeHtml(project.title)}</h3><div class="project-badges">${project.featured ? '<span class="flagship-badge">★ FLAGSHIP</span>' : ''}${hasSandboxDemo(project.id) ? '<span class="repo-telemetry-badge">⚡ LIVE SIM</span>' : ''}${telemetryBadge}<span class="visibility-badge${privateCase ? ' private' : ''}">${escapeHtml(project.visibility)}</span></div></div>
       <p class="project-area">${escapeHtml(project.area)}</p>
       <p class="project-description">${escapeHtml(description)}</p>
       <div class="project-tags">${project.technologies.map((technology) => `<button class="project-tag" type="button" data-tech-query="${escapeHtml(technology)}" title="Filter by ${escapeHtml(technology)}">${escapeHtml(technology)}</button>`).join('')}</div>
