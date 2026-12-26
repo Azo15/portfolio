@@ -127,8 +127,25 @@
 
     <div class="palette-overlay" data-palette-overlay hidden>
       <section class="palette-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
-        <div class="palette-search"><span class="mono">AZO.OS / CMD</span><input type="search" data-palette-input placeholder="Navigate or search projects…" autocomplete="off"><button class="icon-button" type="button" data-close-palette aria-label="Close command palette">×</button></div>
-        <div class="palette-results" data-palette-results></div>
+        <div class="palette-mode-bar">
+          <div class="palette-mode-tabs" role="tablist" aria-label="Palette mode">
+            <button type="button" class="palette-mode-tab is-active" data-palette-mode="search">Search</button>
+            <button type="button" class="palette-mode-tab" data-palette-mode="terminal">Terminal &gt;_</button>
+          </div>
+          <button class="icon-button" type="button" data-close-palette aria-label="Close command palette">×</button>
+        </div>
+        <div class="palette-search-pane" data-palette-pane="search">
+          <div class="palette-search"><span class="mono">AZO.OS / CMD</span><input type="search" data-palette-input placeholder="Navigate or search projects…" autocomplete="off"></div>
+          <div class="palette-results" data-palette-results></div>
+        </div>
+        <div class="palette-terminal-pane" data-palette-pane="terminal" hidden>
+          <div class="cli-output" data-terminal-output aria-live="polite"></div>
+          <form class="cli-prompt-row" data-terminal-form>
+            <span class="cli-prompt">azo@os:~$</span>
+            <input type="text" data-terminal-input placeholder="Type 'help', 'whoami', 'ls --featured' or 'open smart-driver'…" autocomplete="off" spellcheck="false">
+            <span class="cli-hint">TAB · ENTER</span>
+          </form>
+        </div>
       </section>
     </div>
     <div class="toast" data-toast role="status" aria-live="polite"></div>

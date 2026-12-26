@@ -7,6 +7,7 @@ import { getGitHubStats } from './services/githubService.js?v=20261105-project-r
 import { bindContactForm, showToast } from './services/contactService.js?v=20261222-contact-backend';
 import { bindSignalNetwork, updateSignalNetworkProgress } from './services/signalNetwork.js?v=20261125-wheel-focus';
 import { hasSandboxDemo, renderSandboxDemo, bindSandboxDemo } from './services/sandboxDemos.js?v=20261223-sandbox-v2';
+import { executeTerminalCommand, autocompleteCommand } from './services/terminalService.js?v=20261226-terminal';
 
 const views = ['overview', 'projects', 'resume', 'articles', 'contact'];
 const categories = ['AI & Computer Vision', 'Embedded & Robotics', 'Web & Full-Stack', 'Automation & Systems'];
@@ -654,6 +655,30 @@ function closeCvPreview() {
 const paletteOverlay = document.querySelector('[data-palette-overlay]');
 const paletteInput = document.querySelector('[data-palette-input]');
 const paletteResults = document.querySelector('[data-palette-results]');
+const terminalOutput = document.querySelector('[data-terminal-output]');
+const terminalForm = document.querySelector('[data-terminal-form]');
+const terminalInput = document.querySelector('[data-terminal-input]');
+let paletteMode = 'search';
+
+function setPaletteMode(mode = 'search') {
+  paletteMode = mode === 'terminal' ? 'terminal' : 'search';
+  document.querySelectorAll('[data-palette-mode]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.paletteMode === paletteMode);
+  });
+  document.querySelectorAll('[data-palette-pane]').forEach((pane) => {
+    pane.hidden = pane.dataset.palettePane !== paletteMode;
+  });
+  if (paletteMode === 'terminal') {
+    if (terminalOutput && !terminalOutput.dataset.booted) {
+      terminalOutput.dataset.booted = 'true';
+      terminalOutput.innerHTML = `<div class="cli-line is-accent">AZO.OS // Interactive Engineering Shell v1.0</div><div class="cli-line is-info">${language === 'tr' ? 'Komutları görmek için "help" yazın.' : 'Type "help" to list available commands.'}</div>`;
+    }
+    terminalInput?.focus();
+  } else {
+    renderPalette();
+    paletteInput?.focus();
+  }
+}
 
 function paletteCommands(query = '') {
   const normalized = textKey(query);
@@ -670,12 +695,11 @@ function renderPalette() {
   applyLanguage();
 }
 
-function openPalette() {
+function openPalette(mode = 'search') {
   paletteOverlay.hidden = false;
   document.body.style.overflow = 'hidden';
   paletteInput.value = '';
-  renderPalette();
-  paletteInput.focus();
+  setPaletteMode(mode);
 }
 
 function closePalette() {
@@ -813,7 +837,8 @@ document.addEventListener('click', (event) => {
   }
   if (target.matches('[data-card-case]') && !event.target.closest('a, button')) { openCase(target.dataset.cardCase); return; }
   if (target.matches('[data-close-case]') || event.target === document.querySelector('[data-case-overlay]')) { closeCase(); return; }
-  if (target.matches('[data-open-palette]')) { openPalette(); return; }
+  if (target.matches('[data-open-palette]')) { openPalette(target.dataset.openPalette || 'search'); return; }
+  if (target.matches('[data-palette-mode]')) { setPaletteMode(target.dataset.paletteMode); return; }
   if (target.matches('[data-close-palette]') || event.target === document.querySelector('[data-palette-overlay]')) { closePalette(); return; }
   if (target.matches('[data-command-type]')) { selectPaletteCommand(target); return; }
   if (target.matches('[data-gh-refresh]')) { updateGitHubTelemetry(true); return; }
