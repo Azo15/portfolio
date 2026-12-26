@@ -659,6 +659,8 @@ const terminalOutput = document.querySelector('[data-terminal-output]');
 const terminalForm = document.querySelector('[data-terminal-form]');
 const terminalInput = document.querySelector('[data-terminal-input]');
 let paletteMode = 'search';
+const terminalHistory = [];
+let terminalHistoryIdx = -1;
 
 function setPaletteMode(mode = 'search') {
   paletteMode = mode === 'terminal' ? 'terminal' : 'search';
@@ -851,6 +853,30 @@ document.addEventListener('click', (event) => {
     window.scrollTo({ top: scrollPosition, behavior: 'auto' });
     updateScrollProgress();
     return;
+  }
+});
+
+terminalInput?.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    terminalInput.value = autocompleteCommand(terminalInput.value, projects);
+    return;
+  }
+  if (event.key === 'ArrowUp' && terminalHistory.length) {
+    event.preventDefault();
+    terminalHistoryIdx = Math.min(terminalHistory.length - 1, terminalHistoryIdx + 1);
+    terminalInput.value = terminalHistory[terminalHistory.length - 1 - terminalHistoryIdx] || '';
+    return;
+  }
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    if (terminalHistoryIdx <= 0) {
+      terminalHistoryIdx = -1;
+      terminalInput.value = '';
+    } else {
+      terminalHistoryIdx -= 1;
+      terminalInput.value = terminalHistory[terminalHistory.length - 1 - terminalHistoryIdx] || '';
+    }
   }
 });
 
