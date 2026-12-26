@@ -856,6 +856,59 @@ document.addEventListener('click', (event) => {
   }
 });
 
+terminalForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const raw = terminalInput.value.trim();
+  if (!raw) return;
+
+  terminalHistory.push(raw);
+  terminalHistoryIdx = -1;
+  terminalInput.value = '';
+
+  const cmdLine = document.createElement('div');
+  cmdLine.className = 'cli-line is-cmd';
+  cmdLine.textContent = `azo@os:~$ ${raw}`;
+  terminalOutput.appendChild(cmdLine);
+
+  const result = executeTerminalCommand(raw, { profile, projects, language });
+  if (result.clear) {
+    terminalOutput.innerHTML = '';
+    return;
+  }
+
+  for (const line of result.lines || []) {
+    const el = document.createElement('div');
+    el.className = `cli-line is-${line.kind || 'info'}`;
+    el.textContent = line.text;
+    terminalOutput.appendChild(el);
+  }
+  terminalOutput.scrollTop = terminalOutput.scrollHeight;
+
+  const act = result.action;
+  if (!act) return;
+  if (act.type === 'view') { closePalette(); navigate(act.value); }
+  else if (act.type === 'project') { closePalette(); navigate('projects'); openCase(act.value); }
+  else if (act.type === 'filter') {
+    closePalette();
+    projectQuery = act.value;
+    activeCategory = 'All';
+    featuredOnly = false;
+    renderOverview();
+    navigate('projects');
+    renderProjects();
+  } else if (act.type === 'lang') {
+    language = act.value;
+    localStorage.setItem('azo-os-language', language);
+    renderAll();
+    updateNavigationState(currentView);
+  } else if (act.type === 'cv') {
+    closePalette();
+    openCvPreview();
+  } else if (act.type === 'external') {
+    window.open(act.value, '_blank', 'noopener,noreferrer');
+  }
+});
+
 terminalInput?.addEventListener('keydown', (event) => {
   if (event.key === 'Tab') {
     event.preventDefault();
@@ -895,7 +948,7 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     openCase(document.activeElement.dataset.cardCase);
   }
-  if (!paletteOverlay.hidden && ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
+  if (!paletteOverlay.hidden && paletteMode === 'search' && ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
     const items = [...paletteResults.querySelectorAll('.command-result')];
     if (event.key === 'Enter') { event.preventDefault(); selectPaletteCommand(items[paletteSelection]); }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
